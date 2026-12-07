@@ -1,6 +1,6 @@
 // Floodlight Derby — the hand-in program for this entry (Node 22, standard library only).
-// The game itself lives in game/: a floodlit 3D football match built on Three.js, with a
-// painted pitch backdrop, night-match lighting, a kick-off, goals, a crowd and a whistle.
+// The game itself lives in game/: a 2D top-down soccer match on a painted pitch backdrop,
+// with kick-off, goals, a crowd and a whistle.
 // This file is the entrypoint the grader runs: it copies game/ and screenshots/ beside it
 // into the output directory, builds dossier.json with the vendored make.fun library, and
 // then prints a one-line build summary to stderr — how many files were handed in, how big
