@@ -1,3 +1,13 @@
+// Floodlight Derby — the hand-in program for this entry (Node 22, standard library only).
+// The game itself lives in game/: a floodlit 3D football match built on Three.js, with a
+// painted pitch backdrop, night-match lighting, a kick-off, goals, a crowd and a whistle.
+// This file is the entrypoint the grader runs: it copies game/ and screenshots/ beside it
+// into the output directory, builds dossier.json with the vendored make.fun library, and
+// then prints a one-line build summary to stderr — how many files were handed in, how big
+// they are, and how big the dossier is — so a local run shows at a glance that the entry
+// is complete. It writes nothing else, and its outputs are deterministic: run it twice
+// and dossier.json comes out byte for byte identical.
+
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -49,6 +59,41 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// Floodlight Derby's own step: after a successful hand-in, say on stderr what was handed
+// in — the file count and total bytes of the copied game and screenshots, plus the size of
+// the dossier the judge will read. Only a report; it never touches /output's files.
+if (process.exitCode !== 1) logBuildSummary(out);
+
+/** Count the plain files under `dir` at any depth and add up their sizes. */
+function countTree(dir: string): { files: number; bytes: number } {
+  let files = 0;
+  let bytes = 0;
+  const stack = [dir];
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const path = join(current, entry.name);
+      const st = lstatSync(path);
+      if (st.isDirectory()) stack.push(path);
+      else if (st.isFile()) {
+        files++;
+        bytes += st.size;
+      }
+    }
+  }
+  return { files, bytes };
+}
+
+/** One stderr line summarising the hand-in: files and bytes copied, dossier size. */
+function logBuildSummary(outDir: string): void {
+  const game = countTree(join(outDir, 'game'));
+  const shots = countTree(join(outDir, 'screenshots'));
+  const dossierBytes = lstatSync(join(outDir, 'dossier.json')).size;
+  console.error(
+    `floodlight-derby: handed in ${game.files + shots.files} files (${game.bytes + shots.bytes} bytes) and a ${dossierBytes}-byte dossier.json`,
+  );
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
